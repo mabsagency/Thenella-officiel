@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Galerie vidéo complète de Thenella. Découvrez toutes les vidéos officielles de l'artiste gospel.">
+    <meta name="keywords" content="Thenella, vidéos, gospel, musique chrétienne, artiste, galerie vidéo">
+    <title>Galerie Vidéo - Thenella</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#f28c28',
+                        secondary: '#2d3748',
+                        dark: '#1a202c',
+                        'dark-light': '#2d3748',
+                        gospel: '#8b5a3c',
+                        'gospel-gold': '#d4af37',
+                        accent: '#e53e3e'
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'bounce-subtle': 'bounceSubtle 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        bounceSubtle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #f28c28; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d9761f; }
+
+        /* Smooth scrolling */
+        html { scroll-behavior: smooth; }
+
+        /* Video gallery specific styles */
+        .video-thumbnail {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .video-thumbnail:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(242, 140, 40, 0.3);
+        }
+
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(242, 140, 40, 0.9);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .video-thumbnail:hover .play-icon {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .video-item {
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            margin-bottom: 8px;
+        }
+
+        .video-item:hover {
+            background: rgba(242, 140, 40, 0.1);
+            transform: translateX(5px);
+        }
+
+        .video-item.active {
+            background: rgba(242, 140, 40, 0.2);
+            border-left: 4px solid #f28c28;
+        }
+
+        .sort-button {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #f28c28;
+            background: transparent;
+            color: #f28c28;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .sort-button:hover, .sort-button.active {
+            background: #f28c28;
+            color: white;
+        }
+
+        .quality-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner-ring {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(242, 140, 40, 0.3);
+            border-top: 4px solid #f28c28;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-dark text-white font-sans min-h-screen">
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 w-full bg-dark/95 backdrop-blur-sm z-50 border-b border-primary/20">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <a href="/" class="flex items-center space-x-3 hover:opacity-80 transition-opacity">
+                        <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                            <i class="fas fa-music text-dark text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-bold font-serif text-primary">THENELLA</span>
+                    </a>
+                </div>
+
+                <div class="hidden md:flex space-x-8">
+                    <a href="/#accueil" class="text-gray-300 hover:text-primary transition-colors duration-300 font-medium">Accueil</a>
+                    <a href="/#musique" class="text-gray-300 hover:text-primary transition-colors duration-300 font-medium">Musique</a>
+                    <a href="/#videos" class="text-gray-300 hover:text-primary transition-colors duration-300 font-medium">Vidéos</a>
+                    <a href="/#apropos" class="text-gray-300 hover:text-primary transition-colors duration-300 font-medium">À Propos</a>
+                    <a href="/#contact" class="text-gray-300 hover:text-primary transition-colors duration-300 font-medium">Contact</a>
+                </div>
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-700 pt-4">
+                <div class="flex flex-col space-y-4">
+                    <a href="/#accueil" class="text-gray-300 hover:text-primary transition-colors duration-300">Accueil</a>
+                    <a href="/#musique" class="text-gray-300 hover:text-primary transition-colors duration-300">Musique</a>
+                    <a href="/#videos" class="text-gray-300 hover:text-primary transition-colors duration-300">Vidéos</a>
+                    <a href="/#apropos" class="text-gray-300 hover:text-primary transition-colors duration-300">À Propos</a>
+                    <a href="/#contact" class="text-gray-300 hover:text-primary transition-colors duration-300">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-24 pb-12 bg-gradient-to-br from-dark via-dark-light to-secondary overflow-hidden">
+        <!-- Background elements -->
+        <div class="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full animate-bounce-subtle"></div>
+        <div class="absolute bottom-20 right-10 w-24 h-24 bg-gospel-gold/10 rounded-full animate-bounce-subtle" style="animation-delay: 1s;"></div>
+
+        <div class="container mx-auto px-4 text-center relative z-10">
+            <div class="animate-fade-in">
+                <div class="mb-8">
+                    <img src="/static/images/thenella.jpg" alt="Thenella"
+                         class="w-32 h-32 rounded-full mx-auto border-4 border-primary shadow-2xl object-cover animate-slide-up">
+                </div>
+
+                <h1 class="text-4xl md:text-6xl font-bold font-serif text-white mb-4 animate-slide-up">
+                    Galerie <span class="text-primary">Vidéo</span>
+                </h1>
+
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto mb-8 animate-slide-up" style="animation-delay: 0.2s;">
+                    Découvrez l'intégralité de l'œuvre visuelle de Thenella. Des performances live,
+                    des témoignages et des moments de grâce capturés pour vous inspirer.
+                </p>
+
+                <!-- Stats -->
+                <div class="flex justify-center space-x-8 mb-8 animate-slide-up" style="animation-delay: 0.4s;">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-primary" id="video-count">--</div>
+                        <div class="text-gray-400">Vidéos</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-primary" id="total-views">--</div>
+                        <div class="text-gray-400">Vues totales</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Gallery Content -->
+    <main class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Main Video Section -->
+            <section class="lg:col-span-2">
+                <div class="bg-dark-light/50 backdrop-blur-sm rounded-2xl p-6 shadow-2xl border border-primary/20">
+                    <!-- Video Container -->
+                    <div class="relative aspect-video bg-black rounded-xl overflow-hidden mb-6 shadow-2xl" id="main-video-container">
+                        <div class="loading-spinner">
+                            <div class="spinner-ring"></div>
+                            <p class="text-gray-400">Chargement des vidéos...</p>
+                        </div>
+                    </div>
+
+                    <!-- Video Info -->
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/20 text-primary">
+                                <i class="fas fa-music mr-2"></i>Gospel Music
+                            </span>
+                        </div>
+
+                        <h2 class="text-2xl md:text-3xl font-bold text-white" id="main-video-title">Chargement...</h2>
+
+                        <div class="flex flex-wrap items-center gap-4 text-gray-400">
+                            <span class="flex items-center" id="main-video-views">
+                                <i class="fas fa-eye mr-2"></i>Vues: --
+                            </span>
+                            <span class="flex items-center" id="main-video-date">
+                                <i class="fas fa-calendar mr-2"></i>Date inconnue
+                            </span>
+                        </div>
+
+                        <p class="text-gray-300 leading-relaxed" id="main-video-description">
+                            Découvrez cette vidéo exceptionnelle de Thenella...
+                        </p>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-4 pt-4">
+                            <a href="#" id="main-watch-button" target="_blank"
+                               class="inline-flex items-center bg-primary hover:bg-primary/80 text-dark px-6 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+                                <i class="fab fa-youtube mr-2"></i>Regarder sur YouTube
+                            </a>
+                            <button onclick="shareVideo()"
+                                    class="inline-flex items-center bg-gray-700 hover:bg-gray-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+                                <i class="fas fa-share mr-2"></i>Partager
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sidebar - More Videos -->
+            <aside class="lg:col-span-1">
+                <div class="bg-dark-light/50 backdrop-blur-sm rounded-2xl p-6 shadow-2xl border border-primary/20 h-fit">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-white">Plus de vidéos</h3>
+                        <div class="flex space-x-2">
+                            <button class="sort-button active" data-sort="recent">Récentes</button>
+                            <button class="sort-button" data-sort="popular">Populaires</button>
+                        </div>
+                    </div>
+
+                    <div class="videos-list space-y-2 max-h-96 overflow-y-auto" id="videos-list">
+                        <div class="loading-spinner">
+                            <div class="spinner-ring"></div>
+                            <p class="text-gray-400">Chargement...</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark border-t border-primary/20 mt-20">
+        <div class="container mx-auto px-4 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <!-- Brand Section -->
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                            <i class="fas fa-music text-dark text-xl"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold font-serif text-primary">THENELLA</h3>
+                    </div>
+                    <p class="text-gray-400 text-lg leading-relaxed max-w-md mb-6">
+                        Artiste Gospel • Musique qui élève l'âme et inspire les cœurs.
+                        Une voix qui porte l'espoir et la rédemption.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="https://open.spotify.com/artist/7CztpOsMYyg2yYEdhhN6kh"
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#1DB954] transition-colors duration-300">
+                            <i class="fab fa-spotify"></i>
+                        </a>
+                        <a href="https://www.youtube.com/@ThenellaOfficiel"
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#FF0000] transition-colors duration-300">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="https://www.facebook.com/ThenellaMinistries/?locale=fr_FR"
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#1877F2] transition-colors duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.instagram.com/thenellaofficiel6?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#E1306C] transition-colors duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/@thenellaofficiel?is_from_webapp=1&sender_device=pc"
+                           class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-black transition-colors duration-300">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-xl font-bold text-white mb-6">Navigation</h4>
+                    <ul class="space-y-3">
+                        <li><a href="/#accueil" class="text-gray-400 hover:text-primary transition-colors duration-300">Accueil</a></li>
+                        <li><a href="/#musique" class="text-gray-400 hover:text-primary transition-colors duration-300">Musique</a></li>
+                        <li><a href="/#videos" class="text-gray-400 hover:text-primary transition-colors duration-300">Vidéos</a></li>
+                        <li><a href="/#apropos" class="text-gray-400 hover:text-primary transition-colors duration-300">À Propos</a></li>
+                        <li><a href="/#contact" class="text-gray-400 hover:text-primary transition-colors duration-300">Contact</a></li>
+                        <li><a href="/video-gallery" class="text-gray-400 hover:text-primary transition-colors duration-300">Galerie Vidéo</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="text-xl font-bold text-white mb-6">Suivez-nous</h4>
+                    <div class="space-y-4">
+                        <div class="flex items-center text-gray-400">
+                            <i class="fab fa-youtube mr-3 text-red-500"></i>
+                            <span>@ThenellaOfficiel</span>
+                        </div>
+                        <div class="flex items-center text-gray-400">
+                            <i class="fab fa-instagram mr-3 text-pink-500"></i>
+                            <span>@thenellaofficiel6</span>
+                        </div>
+                        <div class="flex items-center text-gray-400">
+                            <i class="fab fa-facebook-f mr-3 text-blue-500"></i>
+                            <span>ThenellaMinistries</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="border-t border-gray-700 pt-8 text-center">
+                <p class="text-gray-400">
+                    © 2024 Thenella. Tous droits réservés.
+                </p>
+            </div>
+        </div>
+    </footer>
+    <!-- Scripts -->
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', function() {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+
+        // Enhanced Gallery-specific JavaScript
+        let allVideos = [];
+        let currentMainVideoIndex = 0;
+        let currentSort = 'recent';
+
+        async function loadGalleryVideos() {
+            try {
+                const videoIds = 'gSs_TW2dEuY,hOp78N3jdHs,xkrX3W4XMiQ,auwpqj9OQbU,eyF6_wUTW2Y,hbZu7ahHY7A,ycVwgBc-S8A,7fCbSuJbGXc,4hs0SjN7V7E,ilFvkU2HRiQ,smn9DH9v0EM,nPMftVPCHGQ,I6Wuh6LX7FY,GUnkfDqdkEs';
+                const videos = await fetchYouTubeVideos({videoIds: videoIds});
+                allVideos = videos;
+
+                if (videos.length > 0) {
+                    // Update stats
+                    updateGalleryStats(videos);
+
+                    // Sort videos by date (most recent first)
+                    const sortedVideos = sortVideos(videos, currentSort);
+
+                    // Display first video as main video
+                    displayMainVideo(sortedVideos[0]);
+                    // Display remaining videos in sidebar
+                    displaySidebarVideos(sortedVideos.slice(1));
+                } else {
+                    const container = document.getElementById('main-video-container');
+                    container.innerHTML = '<div class="text-center py-20"><p class="text-gray-400 text-xl">Aucune vidéo trouvée.</p></div>';
+                    document.getElementById('videos-list').innerHTML = '<div class="text-center py-10"><p class="text-gray-400">Aucune vidéo trouvée.</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading gallery videos:', error);
+                const container = document.getElementById('main-video-container');
+                container.innerHTML = '<div class="text-center py-20"><p class="text-gray-400 text-xl">Erreur lors du chargement des vidéos.</p><p class="text-gray-500 mt-2">Vérifiez votre connexion internet.</p></div>';
+                document.getElementById('videos-list').innerHTML = '<div class="text-center py-10"><p class="text-gray-400">Erreur lors du chargement des vidéos.</p></div>';
+            }
+        }
+
+        function updateGalleryStats(videos) {
+            // Update video count
+            document.getElementById('video-count').textContent = videos.length;
+
+            // Calculate total views (approximate)
+            const totalViews = videos.reduce((sum, video) => sum + (parseInt(video.viewCount) || 0), 0);
+            document.getElementById('total-views').textContent = formatNumber(totalViews);
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        function parseDuration(duration) {
+            if (!duration || typeof duration !== 'string') return 'N/A';
+            const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+            if (!match) return 'N/A';
+            const hours = parseInt(match[1] || 0);
+            const minutes = parseInt(match[2] || 0);
+            const seconds = parseInt(match[3] || 0);
+            if (hours > 0) return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function sortVideos(videos, sortBy) {
+            const sorted = [...videos];
+            if (sortBy === 'popular') {
+                return sorted.sort((a, b) => (parseInt(b.viewCount) || 0) - (parseInt(a.viewCount) || 0));
+            }
+            // Default: recent first
+            return sorted.sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+        }
+
+        function displayMainVideo(video) {
+            const container = document.getElementById('main-video-container');
+            container.innerHTML = `
+                <iframe src="https://www.youtube.com/embed/${video.id}?rel=0"
+                        title="${video.title}"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen
+                        loading="lazy"
+                        class="w-full h-full absolute inset-0">
+                </iframe>
+                <div class="quality-badge">HD</div>
+            `;
+
+            // Update video info with enhanced details
+            document.getElementById('main-video-title').textContent = video.title;
+            document.getElementById('main-video-views').innerHTML = `<i class="fas fa-eye mr-2"></i>${formatNumber(video.viewCount || 0)} vues`;
+            document.getElementById('main-video-date').innerHTML = `<i class="fas fa-calendar mr-2"></i>${video.publishedAt ? new Date(video.publishedAt).toLocaleDateString('fr-FR') : 'Date inconnue'}`;
+            document.getElementById('main-video-description').textContent = video.description || 'Découvrez cette vidéo exceptionnelle de Thenella...';
+
+            // Update action button
+            const watchButton = document.getElementById('main-watch-button');
+            watchButton.href = `https://www.youtube.com/watch?v=${video.id}`;
+        }
+
+        function displaySidebarVideos(videos) {
+            const container = document.getElementById('videos-list');
+            container.innerHTML = '';
+
+            videos.forEach((video, index) => {
+                const videoItem = document.createElement('div');
+                videoItem.className = 'video-item';
+                videoItem.innerHTML = `
+                    <div class="video-thumbnail">
+                        <img src="${video.thumbnail}" alt="${video.title}" loading="lazy" class="w-full h-24 object-cover">
+                        <div class="play-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                        <div class="video-duration">${parseDuration(video.duration)}</div>
+                    </div>
+                    <div class="video-details mt-3">
+                        <h4 class="video-title text-white font-medium text-sm leading-tight line-clamp-2">${video.title.length > 60 ? video.title.substring(0, 60) + '...' : video.title}</h4>
+                        <div class="video-meta text-gray-400 text-xs mt-1">
+                            <span class="views">${formatNumber(video.viewCount || 0)} vues</span>
+                            <span class="mx-2">•</span>
+                            <span class="date">${video.publishedAt ? new Date(video.publishedAt).toLocaleDateString('fr-FR') : 'N/A'}</span>
+                        </div>
+                    </div>
+                `;
+
+                // Add click handler to switch main video
+                videoItem.addEventListener('click', () => {
+                    // Remove active class from all items
+                    document.querySelectorAll('.video-item').forEach(item => item.classList.remove('active'));
+                    // Add active class to clicked item
+                    videoItem.classList.add('active');
+                    // Display clicked video as main video
+                    displayMainVideo(video);
+                    currentMainVideoIndex = index + 1;
+                });
+
+                container.appendChild(videoItem);
+            });
+
+            // Set first sidebar video as active
+            if (container.firstChild) {
+                container.firstChild.classList.add('active');
+            }
+        }
+
+        // Sort functionality
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('sort-button')) {
+                // Update active sort button
+                document.querySelectorAll('.sort-button').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+
+                // Sort and redisplay videos
+                currentSort = e.target.dataset.sort;
+                if (allVideos.length > 0) {
+                    const sortedVideos = sortVideos(allVideos, currentSort);
+                    displayMainVideo(sortedVideos[0]);
+                    displaySidebarVideos(sortedVideos.slice(1));
+                }
+            }
+        });
+
+        // Share functionality
+        function shareVideo() {
+            const videoTitle = document.getElementById('main-video-title').textContent;
+            const videoUrl = document.getElementById('main-watch-button').href;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: videoTitle,
+                    text: 'Découvrez cette vidéo de Thenella',
+                    url: videoUrl
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(`${videoTitle} - ${videoUrl}`);
+                // Show feedback
+                const button = event.target.closest('button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check mr-2"></i>Copié !';
+                button.classList.add('bg-green-600');
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('bg-green-600');
+                }, 2000);
+            }
+        }
+
+        // Load videos when page loads
+        document.addEventListener('DOMContentLoaded', loadGalleryVideos);
+    </script>
